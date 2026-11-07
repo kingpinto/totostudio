@@ -1,6 +1,6 @@
 # Toto Number Studio
 
-A simple local number picker for 6/55 and 6/58. Requires Python 3.10+; no packages, build step, or accounts are needed.
+A simple local number picker for Power (6/55) and Supreme (6/58). Requires Python 3.10+; no packages, build step, or accounts are needed.
 
 ## GitHub Pages deployment
 
@@ -24,18 +24,19 @@ Open http://127.0.0.1:6550. Stop with Ctrl+C. If an older server is already runn
 
 ## Using the picker
 
-- Switch between 6/55 and 6/58. All 58 numbers remain visible; 56–58 are disabled for 6/55. Switching to 6/55 removes selections and locks outside its range.
+- Switch between Power (6/55) and Supreme (6/58). All 58 numbers remain visible; 56–58 are disabled for Power. Switching to Power removes selections and locks outside its range.
 - Choose **4D** to build one four-digit number (0000–9999) or **4D Jackpot** to build a pair of two different 4D numbers. Tap digits on the 0–9 keypad in order; digits can repeat and **Delete last digit** removes one. Tap a digit in your selection to replace it (then tap the new digit on the keypad) or to lock that position. Selection size does not apply to 4D. No 4D history is supplied, so Model based uses a digit-balance pattern model. Low/high draw unlocked digits from 0–4 or 5–9.
 - 4D rules (Sports Toto, as published by third-party result sites because the official site could not be fetched): each draw has 23 winning numbers, 1st, 2nd and 3rd prizes plus 10 Starter (Special) and 10 Consolation. 4D Jackpot is played as a pair for RM2: Jackpot 1 needs both numbers among the top three prizes, Jackpot 2 needs one top-three and one Starter match, and single matches win smaller fixed prizes. Assuming 23 different, uniformly drawn winning numbers, a 4D number has a 1 in 10,000 chance of 1st prize; Jackpot 1 odds are 1 in 16,665,000 and Jackpot 2 odds 1 in 1,666,500. The app does not choose Big/Small, iBox, or other bet types.
 - Choose **Standard**, **System 7**, or **System 8** to pick 6, 7, or 8 distinct numbers. Changing size clears the editor and keeps all saved sets. Saved sets restore their size when selected, and their size is included in copied and WhatsApp messages.
 - Tap the board to choose up to the selected number count, or generate a set using Feeling lucky, Model based, Low numbers, High numbers, Balanced, or Creative series.
+- Feeling lucky has an optional **Iterations** field that accepts digits only, up to 10,000,000. It generates that many times and keeps the last result; leave it blank (or enter 0) to generate once. Long runs show progress on the Generate button, and changing the selection, style, or game stops the run and leaves your numbers as they were. More iterations do not change the odds: the last set is as likely to win as any other.
 - Tap a ball in your selection to pick it, then tap a free number on the board to replace it; tapping the ball again or **Cancel** closes the replacement, and Undo reverts it. A replaced number that was locked keeps its lock. The same strip has **Lock**/**Unlock** for the picked ball. Generating preserves locked favorites; unlock at least one number to generate or to get suggested changes.
-- **Refine** shows insights for a complete set without changing it. For 6/55 and 6/58: odd/even and low/high balance, how the total compares with random sets of the same size, spacing, number-group spread, shared-prize risk (numbers 31 or lower are popular birthday picks, so a jackpot won with them is more likely to be split), and jackpot odds including System 7/8 coverage. For 4D: the digit pattern (year, date, run, repeats), the number of arrangements a permutation bet would cover, digit balance, how a jackpot pair's two numbers relate, and prize odds. It also suggests up to three one-number (or one-digit) changes, each with a different aim: more balanced, fewer date numbers, wider spacing, fewer repeated digits, more arrangements, or a wildcard. **Use this** applies a suggestion to the editor; Undo reverts it. Locked numbers never change. Insights describe a set; none of them changes its odds.
+- **Refine** shows insights for a complete set without changing it. For Power and Supreme: odd/even and low/high balance, how the total compares with random sets of the same size, spacing, number-group spread, shared-prize risk (numbers 31 or lower are popular birthday picks, so a jackpot won with them is more likely to be split), and jackpot odds including System 7/8 coverage. For 4D: the digit pattern (year, date, run, repeats), the number of arrangements a permutation bet would cover, digit balance, how a jackpot pair's two numbers relate, and prize odds. It also suggests up to three one-number (or one-digit) changes, each with a different aim: more balanced, fewer date numbers, wider spacing, fewer repeated digits, more arrangements, or a wildcard. **Use this** applies a suggestion to the editor; Undo reverts it. Locked numbers never change. Insights describe a set; none of them changes its odds.
 - Generated and completed sets are not saved automatically. Press 👍 (Add to list) to keep the current set; it stays highlighted while that set is already in your list. 👎 opens Refine. Select a saved set to load it into the editor, **Refine** it for insights, or delete it. **Delete all** removes every saved set after a confirmation; Undo restores them. Switching games and clearing the editor keep your saved list.
-- Use **Lock in** on each set you want to share. The message preview includes only those sets; **Unlock set** removes one from the message. This is separate from locking individual favorite numbers. The message groups sets under one heading per game and size, in the order 6/55, 6/58, 4D, 4D Jackpot, with numbers separated by spaces:
+- Use **Lock in** on each set you want to share. The message preview includes only those sets; **Unlock set** removes one from the message. This is separate from locking individual favorite numbers. The message groups sets under one heading per game and size, in the order Power, Supreme, 4D, 4D Jackpot, with numbers separated by spaces:
 
   ```text
-  6/55 - System 6
+  Power - System 6
   03 09 17 24 41 52
   01 02 03 04 05 06
 
@@ -52,7 +53,7 @@ Open http://127.0.0.1:6550. Stop with Ctrl+C. If an older server is already runn
 
 Feeling lucky samples uniformly without replacement, conditional on locks. Low/high sample from the lower/upper half; existing locks can be outside that half. Balanced searches candidate sets for parity, range, sum, and spacing. Creative uses evenly spaced sequences, or repeating steps around locked numbers.
 
-The 6/55 model uses the existing rank ensemble on the supplied source history; its date and draw count appear after generation. The input data is not live or independently verified. No 6/58 history is supplied, so its model is explicitly a structural pattern model. Every combination has equal odds in a fair independent draw; none of these methods establishes an advantage. The app does not place bets.
+The Power model uses the existing rank ensemble on the supplied source history; its date and draw count appear after generation. The input data is not live or independently verified. No Supreme history is supplied, so its model is explicitly a structural pattern model. Every combination has equal odds in a fair independent draw; none of these methods establishes an advantage. The app does not place bets.
 
 The original experimental dashboard remains at http://127.0.0.1:6550/lab.html. Its methodology and historical findings are preserved below.
 
