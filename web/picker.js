@@ -16,14 +16,23 @@ const groups=digits=>digits.length>4?[digits.slice(0,4),digits.slice(4)]:[digits
 function distinctPair(digits){return digits.length!==8||digits.slice(0,4).join('')!==digits.slice(4).join('');}
 function digitStats(digits){return {odd:digits.filter(d=>d%2).length,low:digits.filter(d=>d<=4).length,sum:digits.reduce((a,b)=>a+b,0),repeats:groups(digits).reduce((a,g)=>a+g.length-new Set(g).size,0),steps:groups(digits).reduce((a,g)=>a+g.slice(1).filter((d,i)=>Math.abs(d-g[i])===1).length,0)};}
 function digitQuality(digits,style){const s=digitStats(digits),target=digits.length/2;if(style==='low')return -s.sum;if(style==='high')return s.sum;return -Math.abs(s.odd-target)*4-Math.abs(s.low-target)*4-s.repeats*2-s.steps*.5;}
-function generateDigits(length,style,locks=[],current=[]){const fixed=[...new Set(locks)];if(![4,8].includes(length)||fixed.some(i=>!Number.isInteger(i)||i<0||i>=length||!Number.isInteger(current[i])||current[i]<0||current[i]>9))throw Error('Invalid selection');if(fixed.length===length)return [...current];
+function generateDigits(length,style,locks=[],current=[]){const fixed=[...new Set(locks)];if(![4,8].includes(length)||fixed.some(i=>!Number.isInteger(i)||i<0||i>=length||!Number.isInteger(current[i])||current[i]<0||current[i]>9))throw Error('Invalid selection');if(fixed.length===length){const result=current.slice(0,length);if(!distinctPair(result))throw Error('Choose two different 4D numbers.');return result;}
 const pool=style==='low'?[0,1,2,3,4]:style==='high'?[5,6,7,8,9]:range(10).map(n=>n-1);
 const draw=()=>{const steps=[0,1].map(()=>[randomInt(10),randomInt(9)+1]);return Array.from({length},(_,i)=>fixed.includes(i)?current[i]:style==='creative'?(steps[i>>2][0]+(i%4)*steps[i>>2][1])%10:pool[randomInt(pool.length)]);};
 const tries=style==='balanced'||style==='model'?400:1;let result=null;for(let i=0;i<1000&&(i<tries||!result);i++){const next=draw();if(distinctPair(next)&&(!result||digitQuality(next,style)>digitQuality(result,style)))result=next;}
 if(!result)throw Error('Choose two different 4D numbers.');return result;}
 /* Refine insights: descriptive measures plus up to three one-change suggestions, each with a different aim. */
 function comb(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
-function sumPercentile(ticket,max,samples=4000){const sum=ticket.reduce((a,b)=>a+b,0);let below=0,equal=0;for(let i=0;i<samples;i++){const s=sample(range(max),ticket.length).reduce((a,b)=>a+b,0);if(s<sum)below++;else if(s===sum)equal++;}return Math.round((below+equal/2)/samples*100);}
+// Exact distribution for uniformly chosen unordered sets (without replacement).
+const sumCache=new Map();
+function sumPercentile(ticket,max){
+ const k=ticket.length,key=max+':'+k,total=comb(max,k);let ways=sumCache.get(key);
+ if(!ways){const dp=Array.from({length:k+1},()=>new Float64Array(max*k+1));dp[0][0]=1;
+ for(let n=1;n<=max;n++)for(let j=Math.min(n,k);j>=1;j--)for(let s=j*n;s>=n;s--)dp[j][s]+=dp[j-1][s-n];
+ ways=dp[k];sumCache.set(key,ways);}
+ const sum=ticket.reduce((a,b)=>a+b,0);let below=0;for(let s=0;s<sum;s++)below+=ways[s];
+ return Math.round((below+ways[sum]/2)/total*100);
+}
 function permutations(group){const counts=Object.values(group.reduce((a,d)=>({...a,[d]:(a[d]||0)+1}),{}));return counts.reduce((r,c)=>r/[1,1,2,6,24][c],24);}
 const best=(options,score)=>{let top=null,value=-Infinity;for(const o of options){const v=score(o);if(v>value){value=v;top=o;}}return top;};
 // Each aim is [id, eligible options or false, score]; later aims skip changes an earlier aim already suggested.
@@ -37,3 +46,4 @@ const balanced=o=>digitQuality(o,'balanced'),arrangements=t=>groups(t).reduce((a
 return pickDistinct([['balance',options,balanced],['repeats',digitStats(digits).repeats>0&&options.filter(o=>digitStats(o).repeats<digitStats(digits).repeats),balanced],['arrangements',arrangements(digits)<groups(digits).length*24&&options.filter(o=>arrangements(o)>arrangements(digits)),o=>arrangements(o)*10+balanced(o)],['wildcard',options,random]]);}
 const api={range,stats,generate,distinctPair,digitStats,generateDigits,comb,sumPercentile,permutations,suggestions,digitSuggestions};if(typeof module!=='undefined')module.exports=api;else root.Picker=api;
 })(globalThis);
+

@@ -5,16 +5,25 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from engine import build_report, read_draws, predict
+from official_stats import official_stats, power_model
 
 ROOT = Path(__file__).resolve().parent
 
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/api/stats":
+            data = json.dumps(official_stats(ROOT / "data")).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if self.path == "/api/model":
             try:
-                history = read_draws(ROOT / "data/Toto655_testdata.txt")
-                data = json.dumps({"ticket": predict(history, "ensemble"), "after": history[-1].date.isoformat(), "draws": len(history)}).encode()
+                data = json.dumps(power_model(ROOT / "data")).encode()
                 self.send_response(200)
             except (ValueError, OSError) as exc:
                 data = json.dumps({"error": str(exc)}).encode()
@@ -63,3 +72,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

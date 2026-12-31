@@ -62,7 +62,7 @@ const lock=n=>{click('ticket','ball',n);nodes.get('lock-ball').onclick();};
  await nodes.get('generate').onclick();assert(read('selected').includes(58));assert.equal(read('entries.length'),0);
  // Refine shows insights and suggestions without changing the numbers; using one changes a single unlocked number.
  const before=read('selected');nodes.get('refine').onclick();assert.deepEqual(read('selected'),before);
- const insight=nodes.get('review-body').innerHTML;for(const label of ['Balance','Total','Spacing','Spread','Shared prize','Odds'])assert(insight.includes(`<strong>${label}</strong>`),label);
+ const insight=nodes.get('review-body').innerHTML;for(const label of ['Balance','Total','Spacing','Spread','Calendar numbers','Odds'])assert(insight.includes(`<strong>${label}</strong>`),label);
  assert(insight.includes('1 in 40,475,358'));assert(!/NaN|undefined/.test(insight+nodes.get('suggestions').innerHTML));
  const ideas=read('ideas');assert(ideas.length>=1&&ideas.length<=3);assert.equal((nodes.get('suggestions').innerHTML.match(/data-suggestion=/g)||[]).length,ideas.length);
  useIdea(0);assert.deepEqual(read('selected'),ideas[0].numbers);assert.equal(changedBy(before,read('selected')),1);assert(read('selected').includes(58));assert.equal(read('entries.length'),0);
@@ -173,18 +173,18 @@ const lock=n=>{click('ticket','ball',n);nodes.get('lock-ball').onclick();};
  assert(html.includes('<option value="55">Power</option>')&&html.includes('<option value="58">Supreme</option>'));assert(!/6 ?\/ ?5[58]/.test(html));
  nodes.get('game').value='58';nodes.get('game').onchange();assert.equal(nodes.get('status').textContent.startsWith('Switched to Supreme'),true);nodes.get('game').value='55';nodes.get('game').onchange();assert.equal(nodes.get('status').textContent.startsWith('Switched to Power'),true);assert.equal(read('gameKey()'),'55');
  assert(nodes.get('selections').innerHTML.includes('Power · Standard 6'));
- // Feeling lucky iterations: digits only, blank or zero runs once, other styles ignore the field, and changing the selection stops a run.
- const field=nodes.get('iterations'),type=v=>{field.value=v;field.oninput();},realGenerate=p.generate,realDigits=p.generateDigits;let runs=0;p.generate=(...a)=>{runs++;return realGenerate(...a);};p.generateDigits=(...a)=>{runs++;return realDigits(...a);};
- const runWith=async v=>{type(v);runs=0;await nodes.get('generate').onclick();return runs;};
- click('styles','style','lucky');assert.equal(nodes.get('iterations-row').hidden,false);
- type('1a2b,3 ');assert.equal(field.value,'123');type('abc');assert.equal(field.value,'');type('99999999');assert.equal(field.value,'10000000');assert(nodes.get('status').textContent.includes('10,000,000'));
- assert.equal(await runWith(''),1);assert(nodes.get('status').textContent.startsWith('New numbers ready'));assert.equal(await runWith('0'),1);
- const beforeRun=read('selected'),lockedBefore=read('locks');assert.equal(await runWith('45000'),45000);assert.equal(read('selected.length'),6);assert(lockedBefore.every(n=>read('selected').includes(n)));assert(nodes.get('status').textContent.includes('Last of 45,000 iterations'));assert(nodes.get('review-body').textContent.includes('do not change the odds'));assert.equal(nodes.get('generate').disabled,false);assert.equal(read('busy'),false);
- nodes.get('undo').onclick();assert.deepEqual(read('selected'),beforeRun);
- click('styles','style','low');assert.equal(nodes.get('iterations-row').hidden,true);assert.equal(await runWith('45000'),1);click('styles','style','lucky');
- ctx.setTimeout=f=>{ctx.setTimeout=g=>g();nodes.get('clear').onclick();f();};assert.equal(await runWith('45000'),read('iterationChunk'));assert.deepEqual(read('selected'),[]);assert(nodes.get('status').textContent.includes('changed while generating'));assert.equal(read('busy'),false);
- nodes.get('game').value='4d';nodes.get('game').onchange();assert.equal(await runWith('25000'),25000);assert.equal(read('selected.length'),4);
- p.generate=realGenerate;p.generateDigits=realDigits;type('');
+ // A single random generation replaces the obsolete repeated-generation control.
+ assert(!nodes.has('iterations')&&!nodes.has('iterations-row'));
+ const realGenerate=p.generate;let runs=0;p.generate=(...a)=>{runs++;return realGenerate(...a);};
+ click('styles','style','lucky');await nodes.get('generate').onclick();assert.equal(runs,1);assert(nodes.get('status').textContent.startsWith('New numbers ready'));p.generate=realGenerate;
+ // Date and ordering validation, duplicate-set/history normalization.
+ const normalized=read('toEntry({game:"55",max:55,numbers:[6,5,4,3,2,1]})');
+ assert.deepEqual(normalized.numbers,[1,2,3,4,5,6]);assert.equal(read('validPick({game:"55",numbers:[1,2,3,4,5,6],dates:["2026-02-30"]})'),false);
+ assert.equal(read('validPick({game:"55",numbers:[1,2,3,4,5,6],dates:["2026-02-28"]})'),true);
+ assert.throws(()=>p.generateDigits(8,'lucky',[0,1,2,3,4,5,6,7],[1,2,3,4,1,2,3,4]),/different/);
+ assert.equal(p.sumPercentile([1,2,3,4,5,6],7),7);
+ assert.equal(p.sumPercentile([2,3,4,5,6,7],7),93);
+ const stable=p.sumPercentile([4,12,20,30,42,55],55);for(let i=0;i<10;i++)assert.equal(p.sumPercentile([4,12,20,30,42,55],55),stable);
  // Reload checks rebind the shared fake DOM handlers to new contexts, so they run last.
  const reloaded=vm.createContext({localStorage:storage,Picker:p,document:{getElementById:id=>nodes.get(id)}});
  vm.runInContext(fs.readFileSync('web/app.js','utf8'),reloaded);
@@ -197,3 +197,4 @@ const lock=n=>{click('ticket','ball',n);nodes.get('lock-ball').onclick();};
  console.log('Saved-list checks passed: add, select, refine, lock in, delete, delete all with confirmation, undo, persistence, WhatsApp format and destination, pick history, export and import.');
  console.log('4D checks passed: keypad entry, delete, position locks, distinct jackpot pairs, digit insights, messages, game switching.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
