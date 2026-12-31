@@ -1,0 +1,27 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const html = fs.readFileSync('web/lab.html','utf8');
+const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1], {textContent:'',innerHTML:'',value:'',hidden:false}]));
+const data = JSON.parse(execFileSync('python',['-c','import json; from official_stats import official_stats; print(json.dumps(official_stats("data")))'],{encoding:'utf8'}));
+nodes.get('stats-game').value='55';
+const context = vm.createContext({document:{getElementById:id=>{assert(nodes.has(id),id);return nodes.get(id)}},fetch:async()=>({ok:true,json:async()=>data})});
+vm.runInContext(fs.readFileSync('web/stats.js','utf8'),context);
+setImmediate(()=>{
+ assert(nodes.get('stats-status').textContent.includes('41 draws'));
+ assert.equal(nodes.get('stats-latest').textContent,'2026-12-30');
+ assert.equal(nodes.get('stats-content').hidden,false);
+ assert.equal((nodes.get('stats-frequency').innerHTML.match(/class="cell"/g)||[]).length,55);
+ assert(nodes.get('stats-source').href.includes('sportstoto.com.my'));
+ assert(nodes.get('stats-balls').innerHTML.includes('46'));
+ nodes.get('stats-game').value='58';nodes.get('stats-game').onchange();
+ assert.equal(nodes.get('stats-latest').textContent,'2026-12-30');
+ assert.equal((nodes.get('stats-frequency').innerHTML.match(/class="cell"/g)||[]).length,58);
+ assert(nodes.get('stats-balls').innerHTML.includes('49'));
+ assert(nodes.get('stats-source').textContent.includes('Supreme'));
+ data['58']={available:false,message:'Official snapshot unavailable.'};nodes.get('stats-game').onchange();
+ assert.equal(nodes.get('stats-content').hidden,true);
+ assert(nodes.get('stats-status').textContent.includes('unavailable'));
+ console.log('Official UI smoke passed: both games, counts/dates/source, unavailable state.');
+});

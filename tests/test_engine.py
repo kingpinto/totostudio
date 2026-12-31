@@ -15,6 +15,12 @@ class EngineTests(unittest.TestCase):
         cls.targets = engine.read_draws(ROOT / 'data/Toto655_target.txt')
         cls.history = engine.split_data(cls.source, cls.targets)
 
+    def test_twenty_training_draws_need_validation(self):
+        with self.assertRaisesRegex(ValueError, "21 earlier draws"):
+            engine.split_data(self.history[:20], self.targets)
+        with self.assertRaisesRegex(ValueError, "at least one target"):
+            engine.evaluate(self.history, [], "frequency")
+
     def test_overlap_is_excluded(self):
         self.assertEqual(len(self.history), 40)
         self.assertEqual(len(self.targets), 11)
@@ -75,3 +81,4 @@ class EngineTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

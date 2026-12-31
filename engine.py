@@ -49,8 +49,8 @@ def split_data(source, targets):
     start = month_start_before(cutoff)
     target_ids = {d.id for d in targets}
     training = [d for d in source if start <= d.date < cutoff and d.id not in target_ids]
-    if len(training) < 20:
-        raise ValueError("Need at least 20 earlier draws in the three-month training window")
+    if len(training) < 21:
+        raise ValueError("Need at least 21 earlier draws (20 initialization draws and at least one validation draw) in the three-month training window")
     for d in source:
         for t in targets:
             if (d.id == t.id or d.date == t.date) and d != t:
@@ -141,6 +141,8 @@ def predict(history, method, seed=655):
 
 
 def evaluate(history, targets, method, rolling=False, seed=655):
+    if not targets:
+        raise ValueError("Evaluation requires at least one target draw")
     past = list(history)
     rows = []
     for target in targets:
@@ -207,3 +209,4 @@ def build_report(source_path, target_path, seed=655):
             "frequencies": [{"number": n, "count": counts[n]} for n in range(1, 56)],
             "next": {"after": last.isoformat(), "history_count": len(recent),
                      "history_start": recent[0].date.isoformat(), "ticket": predict(recent, selected, seed)}}
+

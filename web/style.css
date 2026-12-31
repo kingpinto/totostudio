@@ -13,3 +13,33 @@
 .iterations{margin-top:14px}.iterations[hidden]{display:none}.iterations label{display:block;font-size:12px;font-weight:600;margin-bottom:6px}.iterations input{width:100%;padding:11px 12px;border:1px solid #dce2d6;border-radius:8px;font:inherit;background:#fff;color:inherit}.iterations input:disabled{opacity:.6}.iterations .hint{margin-top:7px}
 .actions{grid-template-columns:repeat(2,1fr)}.review{align-items:start}.review-body{font-size:13px;color:#516750;line-height:1.65;white-space:pre-line}.insights{margin:0;padding-left:18px;display:grid;gap:7px;white-space:normal}.insights strong{color:#213a32;margin-right:4px}.suggestions h3{font-size:13px;margin:20px 0 4px}.suggestion{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #cfdac4;background:#f7faf2;border-radius:10px;padding:10px 12px;margin-top:8px}.suggestion strong,.suggestion span,.suggestion small{display:block}.suggestion strong{font-size:12px}.suggestion span{font-size:16px;font-weight:600;letter-spacing:1px;margin:3px 0;overflow-wrap:anywhere}.suggestion small{font-size:11px;color:#637969}.suggestion button{padding:8px 12px;white-space:nowrap;font-size:12px}
 .actions button.icon{font-size:22px;padding:8px 5px;line-height:1.2}.actions button.icon.in-list{background:#eaf0df;border-color:#849b69;opacity:1}
+
+
+/* V2: clearer mobile workflow, visible keyboard focus, and accessible controls. */
+:root{scroll-behavior:smooth}
+header{height:auto;min-height:82px;gap:12px;flex-wrap:wrap;padding:10px 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border-radius:10px;font-size:13px;font-weight:650}
+nav a[aria-current="page"]{background:#254d3f;color:#fff}
+nav a:hover:not([aria-current]){background:#dce6d8}
+.version{font-size:10px;background:#e2eadb;padding:3px 6px;border-radius:8px;vertical-align:middle;color:#254d3f}
+.eyebrow,p,.hint,.board-footer,footer span,.game-control span,.suggestion small{color:#465c4e}
+button,select,.text-button,.primary{min-height:44px}
+.text-button{padding:8px 4px;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #886020;outline-offset:3px}
+.style-field{margin:16px 0 0;border:0;padding:0;min-width:0}.style-field legend{font-weight:650;font-size:12px;color:#465c4e}
+.styles{margin-top:8px}.style{min-height:64px;padding:10px 5px}.style.active{border:2px solid #254d3f}.style.active::after{content:"✓";font-weight:bold;margin-left:3px}
+.actions .save-action{background:#254d3f;color:white;border-color:#254d3f}.actions .save-action.in-list{opacity:1;background:#e2eadb;color:#254d3f}
+.board-link{display:flex;justify-content:flex-start;margin-top:6px}
+.number.locked::after{content:"▣";font-size:9px;display:block;line-height:1}
+.ball small{font-weight:650;letter-spacing:.25px;color:inherit}
+.saved-row .row-actions button{min-height:44px}
+#saved,#number-board,#review,#picker{scroll-margin-top:14px}
+#status{position:sticky;top:0;z-index:3;background:#f4f5ef;padding:7px 10px;font-weight:600;min-height:0;border-left:3px solid #254d3f;margin:0 0 12px}
+#status:empty{padding:0;margin:0;border:0}
+.picker .number{min-height:44px;min-width:44px}
+.board{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px}
+@media(min-width:851px){.workspace{grid-template-columns:1fr 1.04fr}.right-column{grid-column:1;grid-row:1}.picker{grid-column:2;grid-row:1;min-height:0}.review{grid-row:2}.saved{grid-row:3}}
+@media(max-width:850px){.review{grid-row:auto}.intro{padding-block:22px}.game-control{min-width:0}.panel{padding:20px}.right-column{gap:12px}.workspace{gap:14px}}
+@media(max-width:500px){main{padding:0 12px}header{gap:3px;min-height:0}.brand{font-size:25px}nav{width:100%;justify-content:space-between}nav a{flex:1;padding:6px 9px}.intro h1{font-size:32px;margin:6px 0 10px}.intro p{font-size:13px}.game-control{grid-template-columns:1fr 1.2fr;margin-top:18px;gap:7px}.game-control select{font-size:15px;padding:8px}.panel{padding:14px}.board{gap:6px;grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}.balls{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}.balls.digits{grid-template-columns:repeat(4,minmax(44px,1fr))}.ball{min-height:44px;min-width:44px}.style{padding:8px 4px}.ball small{font-size:6px}.section-head{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
